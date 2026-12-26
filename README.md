@@ -6,15 +6,96 @@
 
 Match names that are spelled differently in two places, such as a spreadsheet and a database. Works with Thai and English, and has no dependencies.
 
-```ts
-import { similarity } from "simila";
+simila ช่วยจับคู่ชื่อเดียวกันที่สะกดไม่ตรงกันในข้อมูลสองที่ เช่น ใน Excel กับในฐานข้อมูล ใช้ได้ทั้งภาษาไทยและอังกฤษ ไม่ต้องลงไลบรารีอื่นเพิ่ม คะแนนอยู่ระหว่าง 0 (ไม่คล้ายเลย) ถึง 1 (ข้อความเดียวกัน) ถ้าแค่พิมพ์ผิด ตัวอักษรหรือคำสลับที่ หรือเว้นวรรคต่างกัน คะแนนก็ยังสูงอยู่
 
+```ts
+import { closest, createMatcher, rank, similarity } from "simila";
+
+// Typos
+similarity("Katherine Jones", "Katharine Jones"); // 0.9285714285714286
+similarity("recieve", "receive"); // 0.8571428571428572, two letters swapped
+similarity("กรุงเทพมหานคร", "กรุงเทพมหานคน"); // 0.9230769230769231
+
+// Word order
 similarity("John Smith", "Smith, John"); // 0.95
-similarity("Katherine Jones", "Katharine Jones"); // 0.93 (rounded)
-similarity("น้ำใส", "นํ้าใส"); // 1, the same word typed in two ways
+similarity("สมชาย ใจดี", "ใจดี สมชาย"); // 0.95
+
+// Spacing and punctuation
+similarity("ice cream", "icecream"); // 1
+similarity("hello", "hello!!!!!"); // 0.95
+
+// The same Thai word typed in two ways
+similarity("น้ำใส", "นํ้าใส"); // 1
+
+// Letter case counts, unless you clean it first
+similarity("BLUE RIVER", "blue river"); // 0
+similarity("BLUE RIVER", "blue river", { clean: (text) => text.toLowerCase() }); // 1
+
+// Different numbers can mean different items
+similarity("iPhone 15 Pro", "iPhone 14 Pro"); // 0.9090909090909091
+similarity("iPhone 15 Pro", "iPhone 14 Pro", { checkNumbers: true }); // 0
+
+// Different names
+similarity("John Smith", "David Lee"); // 0
+
+// Search a list
+const fruits = ["apple", "banana", "orange"];
+closest("banan", fruits);
+// { text: "banana", score: 0.8333333333333334, index: 1 }
+
+rank("banan", fruits); // best match first
+// [
+//   { text: "banana", score: 0.8333333333333334, index: 1 },
+//   { text: "orange", score: 0.33333333333333337, index: 2 },
+//   { text: "apple", score: 0, index: 0 },
+// ]
+
+createMatcher(fruits).closest("ornage"); // for repeated searches
+// { text: "orange", score: 0.8333333333333334, index: 2 }
 ```
 
 Scores go from 0 (nothing alike) to 1 (same text). Typos, swapped letters, reordered words, and different spacing all still score high.
+
+Every function and option:
+
+```ts
+import { closest, createMatcher, rank, similarity } from "simila";
+
+const names = ["Sara Leigh", "Ms. Sarah Leigh", "David Lee"];
+
+// closest: the best match
+closest("Sarah Leigh", names); // { text: "Sara Leigh", score: 0.9, index: 0 }
+
+// rank: every candidate, most alike first
+rank("Sarah Leigh", names);
+// [
+//   { text: "Sara Leigh", score: 0.9, index: 0 },
+//   { text: "Ms. Sarah Leigh", score: 0.8636363636363635, index: 1 },
+//   { text: "David Lee", score: 0.30000000000000004, index: 2 },
+// ]
+
+// createMatcher: search the same list many times
+const matcher = createMatcher(names, { minScore: 0.85 });
+matcher.closest("Sarah Leigh"); // { text: "Sara Leigh", score: 0.9, index: 0 }
+matcher.rank("Sarah Leigh");
+// [
+//   { text: "Sara Leigh", score: 0.9, index: 0 },
+//   { text: "Ms. Sarah Leigh", score: 0.8636363636363635, index: 1 },
+// ]
+
+// minScore: leave out weak matches (not used by similarity)
+closest("Northwind", names, { minScore: 0.85 }); // undefined
+
+// clean: change what is compared, keep the original text in the result
+const clean = (text: string) => text.toLowerCase().replace("ms.", "");
+closest("SARAH LEIGH", names, { clean }); // { text: "Ms. Sarah Leigh", score: 1, index: 1 }
+
+// checkNumbers: score 0 when the numbers differ
+similarity("iPhone 15 Pro", "iPhone 14 Pro", { checkNumbers: true }); // 0
+
+// maxLength: throw a RangeError for longer texts (default 1000)
+similarity("Sarah Leigh", "Sara Leigh", { maxLength: 5 }); // RangeError
+```
 
 ## What it is for
 
@@ -33,10 +114,20 @@ The matches are likely, not certain. Have someone [check them](#check-before-you
 ## Installation
 
 ```bash
+# npm
 npm install simila
+
+# pnpm
+pnpm add simila
+
+# Yarn
+yarn add simila
+
+# Bun
+bun add simila
 ```
 
-It also works with pnpm, Yarn, Bun, and Deno (`deno add npm:simila`), and includes TypeScript types. CommonJS projects can use `require("simila")`.
+It also works with Deno (`deno add npm:simila`), and includes TypeScript types. CommonJS projects can use `require("simila")`.
 
 To use it in a web page without a build step:
 
@@ -56,8 +147,8 @@ To use it in a web page without a build step:
 ```ts
 import { createMatcher } from "simila";
 
-const fromExcel = ["บจก. เอบีซี", "ACME LIMITED", "Northwind"];
-const fromDatabase = ["Acme Limited", "บริษัท สยาม จำกัด", "บริษัท เอบีซี จำกัด"];
+const fromExcel = ["บจก. เอบีซี", "BLUE RIVER LIMITED", "Northwind"];
+const fromDatabase = ["Blue River Limited", "บริษัท สยาม จำกัด", "บริษัท เอบีซี จำกัด"];
 
 const clean = (name: string) =>
   name.toLowerCase().replace(/บริษัท|บจก\.|จำกัด/g, "");
@@ -69,7 +160,7 @@ for (const name of fromExcel) {
   console.log(name, "=>", match?.text ?? "no match");
 }
 // บจก. เอบีซี => บริษัท เอบีซี จำกัด
-// ACME LIMITED => Acme Limited
+// BLUE RIVER LIMITED => Blue River Limited
 // Northwind => no match
 ```
 
@@ -261,4 +352,4 @@ The code is written from the published ideas below, not ported from another libr
 - Cohen, W. W., Ravikumar, P., & Fienberg, S. E. (2003). [A comparison of string distance metrics for name-matching tasks](https://courses.cs.washington.edu/courses/cse590q/04au/papers/Cohen03.pdf). _IJCAI-03 workshop_. Its best performer combined word-level and character-level scoring. That method also weights words by TF-IDF, which needs a corpus, so `simila` leaves it out.
 - Unicode Consortium. [UAX #15: Unicode normalization forms](https://www.unicode.org/reports/tr15/). Defines NFC.
 
-The 0.95 factor for reordered words and the 0.5 minimum for pairing two words are this library's own choices. They do not come from these papers.
+The 0.95 factor for reordered words and the 0.5 minimum for pairing two words are this library's own choices and do not come from these papers.
