@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>simila demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>simila</h1>
+        <p class="subtitle">
+          Paste two lists of names to find the closest match for each one.
+        </p>
+      </header>
+
+      <section class="card" aria-label="Lists to match">
+        <div class="grid-2">
+          <label class="field">
+            <span>Names to look up (one per line)</span>
+            <textarea id="names" rows="8">บจก. เอบีซี
+บมจ. สยามการค้า
+ACME Company Limited
+Smith, John
+iPhone 14 Pro 256GB
+Northwind Traders</textarea>
+          </label>
+          <label class="field">
+            <span>Names to match against (one per line)</span>
+            <textarea id="candidates" rows="8">บริษัท เอบีซี จำกัด
+บริษัท สยามการค้า จำกัด (มหาชน)
+Acme Co., Ltd.
+John Smith
+iPhone 15 Pro 256GB</textarea>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Words to ignore (separated by spaces)</span>
+          <input id="ignored" type="text" autocomplete="off" value="บริษัท บจก. บมจ. จำกัด (มหาชน) company co. limited ltd." />
+        </label>
+
+        <div class="grid-2">
+          <div class="checks">
+            <label class="checkbox">
+              <input id="ignore-case" type="checkbox" checked />
+              <span>Ignore letter case</span>
+            </label>
+            <label class="checkbox">
+              <input id="check-numbers" type="checkbox" checked />
+              <span>Numbers must not conflict</span>
+            </label>
+          </div>
+          <label class="field">
+            <span>minScore: <output id="min-score-value">0.85</output></span>
+            <input id="min-score" type="range" min="0" max="1" step="0.01" value="0.85" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="results-heading">
+        <h2 id="results-heading">Matches</h2>
+        <p id="summary" class="subtitle" role="status"></p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Closest match</th>
+                <th scope="col" class="num">Score</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <p class="subtitle">
+          A high score only means the spelling is close. Check the matches before
+          you merge records.
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p>Everything runs in your browser. Your lists are not uploaded.</p>
+      </footer>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

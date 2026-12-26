@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "damerau-levenshtein": "1.0.8",
+    "esbuild": "0.28.2",
+    "fastest-levenshtein": "1.0.16",
+    "string-similarity": "4.0.4",
+    "tinybench": "6.2.6"
+  }
+}

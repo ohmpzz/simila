@@ -1,0 +1,75 @@
+{
+  "name": "simila",
+  "version": "1.0.0",
+  "description": "Match names that are spelled differently in two places, such as a spreadsheet and a database. Handles typos, reordered words, and Thai. Zero dependencies.",
+  "keywords": [
+    "string-similarity",
+    "text-similarity",
+    "edit-distance",
+    "damerau-levenshtein",
+    "fuzzy-match",
+    "name-matching",
+    "record-linkage",
+    "deduplication",
+    "typo",
+    "thai"
+  ],
+  "homepage": "https://github.com/ohmpzz/simila#readme",
+  "bugs": {
+    "url": "https://github.com/ohmpzz/simila/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ohmpzz/simila.git"
+  },
+  "license": "MIT",
+  "author": "Ohm Piromrak",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/index.global.js",
+  "jsdelivr": "./dist/index.global.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "demo:prepare": "pnpm run build && node scripts/prepare-demo.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "check:dist": "node scripts/check-dist.mjs",
+    "bench": "pnpm run build && node bench/size.mjs && node bench/index.mjs",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:dist"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
